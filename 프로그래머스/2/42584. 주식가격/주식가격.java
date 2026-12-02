@@ -6,22 +6,19 @@ class Solution {
         // 정답 배열의 특정 가격 인덱스에 (현재 값 인덱스 - 특정 가격 인덱스 = 가격이 떨어지기까지 걸린 시간) 삽입
         // 정답 배열에 값이 0인 값들은 순회하며 총 걸린 시간 삽입, 반복마다 -1씩
         int n = prices.length;
-        int totalCount = n-1;
-        int[] answer = new int[n];
+        int[] answer = new int[n];  
+        Deque<Integer> stack = new ArrayDeque<>();
         
-        Deque<int[]> stack = new ArrayDeque<>();
-        stack.push(new int[]{prices[0], 0});
-        
-        for(int i=1; i<n; i++) {
-            while(!stack.isEmpty() && (prices[i] < stack.peek()[0])) {
-                int[] price = stack.pop();
-                answer[price[1]] = i-price[1];
-            }
-            stack.push(new int[]{prices[i], i});
-        }
         for(int i=0; i<n; i++) {
-            if(answer[i] == 0) answer[i] = totalCount;
-            totalCount--;
+            while(!stack.isEmpty() && (prices[i] < prices[stack.peek()])) {
+                int idx = stack.pop();
+                answer[idx] = i-idx;
+            }
+            stack.push(i);
+        }
+        while(!stack.isEmpty()) {
+            int idx = stack.pop();
+            answer[idx] = n-1 - idx;
         }
         return answer;
     }
